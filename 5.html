@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>匠心学理 —— 中国古代建筑的科学家精神与营造密码</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background-color: #E6D4AC; min-height: 100vh; overflow-x: hidden; }
+        .main-title { text-align: center; padding-top: 20px; }
+        .main-title h1 { font-size: 50px; color: #85450E; font-weight: bold; }
+        .main-title h2 { font-size: 18px; color: #8B572A; margin-top: 10px; font-weight: normal; }
+        .section-title { text-align: center; font-size: 24px; color: #8B572A; font-weight: bold; margin: 20px 0 10px 0; }
+        .section-subtitle { text-align: center; font-size: 14px; color: #8B572A; margin-bottom: 15px; }
+        .container { display: flex; flex-wrap: wrap; padding: 0 20px 20px 20px; }
+        .chart-section { flex: 1; min-width: 45%; margin: 10px; background: rgba(255,255,255,0.3); border-radius: 15px; padding: 15px; }
+        .chart-section.full { flex: 1 1 100%; }
+        #timeline-control { position: fixed; bottom: 4%; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 15px; background: rgba(245,245,220,0.95); padding: 12px 25px; border-radius: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); border: 2px solid #8B572A; }
+        .watermark { position: fixed; font-size: 240px; font-weight: bold; color: rgba(200, 160, 120, 0.12); z-index: -1; pointer-events: none; }
+        .watermark-left { left: 10%; top: 15%; }
+        .watermark-right { right: 10%; top: 15%; }
+        .watermark-left-bottom { left: 10%; bottom: 15%; }
+        .watermark-right-bottom { right: 10%; bottom: 15%; }
+        .timeline-wrapper { position: relative; display: flex; align-items: center; justify-content: center; padding: 20px 0; }
+        .timeline-line { position: absolute; top: 50%; left: 10%; right: 10%; height: 4px; background: linear-gradient(90deg, #9f81ba, #be7e9d, #C67C7B); border-radius: 2px; transform: translateY(-50%); }
+        .timeline-progress { position: absolute; top: 0; left: 0; height: 100%; background: rgba(255,255,255,0.6); border-radius: 2px; transition: width 0.5s ease; }
+        .timeline-nodes { position: relative; display: flex; justify-content: space-between; width: 80%; z-index: 2; }
+        .timeline-node { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.3s ease; position: relative; }
+        .timeline-node:hover { transform: scale(1.1); }
+        .node-dot { width: 20px; height: 20px; border-radius: 50%; background: #ddd; border: 3px solid #8B572A; transition: all 0.3s ease; }
+        .node-dot.active { background: linear-gradient(135deg, #9f81ba, #be7e9d); border-color: #85450E; box-shadow: 0 0 15px rgba(159, 129, 186, 0.6); }
+        .node-dot.passed { background: linear-gradient(135deg, #C67C7B, #D67A85); border-color: #8B572A; }
+        .node-label { margin-top: 8px; font-size: 13px; color: #8B572A; font-weight: bold; text-align: center; white-space: nowrap; }
+        .node-label.active { color: #85450E; font-size: 14px; }
+        .legend-tooltip { position: fixed; padding: 15px; border-radius: 10px; background: #F5F5DC; border: 2px solid; font-family: Microsoft YaHei; width: 320px; z-index: 2000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .legend-tooltip.show { display: block; }
+        .legend-tooltip-title { font-size: 16px; font-weight: bold; margin-bottom: 8px; }
+        .legend-tooltip-desc { font-size: 12px; color: #5C4A3D; margin-bottom: 6px; line-height: 1.5; }
+        .legend-tooltip-principle { font-size: 11px; color: #8B572A; margin-bottom: 6px; font-style: italic; line-height: 1.4; }
+        .legend-tooltip-features { font-size: 12px; color: #8B572A; margin-bottom: 6px; line-height: 1.5; }
+        .legend-tooltip-app { font-size: 11px; color: #666; font-style: italic; }
+        .master-tooltip { position: fixed; padding: 18px; border-radius: 8px; background: #FFFBF0; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 2px solid #D19638; font-family: Microsoft YaHei; width: 320px; z-index: 2000; display: none; }
+        .master-tooltip.show { display: block; }
+        .master-tooltip-title { font-size: 18px; font-weight: bold; color: #A84631; border-bottom: 1px dashed #D19638; margin-bottom: 10px; padding-bottom: 8px; }
+        .master-tooltip-content { color: #5C4A3D; font-size: 13px; line-height: 1.8; text-align: justify; }
+    </style>
+</head>
+<body>
+    <div class="watermark watermark-left">匠</div>
+    <div class="watermark watermark-right">心</div>
+    <div class="watermark watermark-left-bottom">学</div>
+    <div class="watermark watermark-right-bottom">理</div>
+
+    <div class="main-title">
+        <h1>匠心学理 —— 中国古代建筑的科学家精神与营造密码</h1>
+        <h2>Scientists' Spirit and Scientific Principles of Ancient Chinese Architecture</h2>
+    </div>
+
+    <div class="section-title">【 巨 匠 】 跨越千年的大国工匠与科学家精神</div>
+    <div class="section-subtitle">⏱️ 自动播放时间轴 | 点击节点可跳转 | 悬停查看详情</div>
+
+    <div class="container">
+        <div class="chart-section full">
+            <div class="timeline-wrapper">
+                <div class="timeline-line">
+                    <div class="timeline-progress" id="timeline-progress-bar"></div>
+                </div>
+                <div class="timeline-nodes">
+                    <div class="timeline-node" onclick="jumpToNode(0)" onmouseover="showMasterTooltip(0)" onmouseout="hideMasterTooltip()">
+                        <div class="node-dot active" id="node-dot-0"></div>
+                        <div class="node-label active" id="node-label-0">春秋 · 鲁班</div>
+                    </div>
+                    <div class="timeline-node" onclick="jumpToNode(1)" onmouseover="showMasterTooltip(1)" onmouseout="hideMasterTooltip()">
+                        <div class="node-dot" id="node-dot-1"></div>
+                        <div class="node-label" id="node-label-1">隋代 · 宇文恺</div>
+                    </div>
+                    <div class="timeline-node" onclick="jumpToNode(2)" onmouseover="showMasterTooltip(2)" onmouseout="hideMasterTooltip()">
+                        <div class="node-dot" id="node-dot-2"></div>
+                        <div class="node-label" id="node-label-2">北宋 · 李诫</div>
+                    </div>
+                    <div class="timeline-node" onclick="jumpToNode(3)" onmouseover="showMasterTooltip(3)" onmouseout="hideMasterTooltip()">
+                        <div class="node-dot" id="node-dot-3"></div>
+                        <div class="node-label" id="node-label-3">明代 · 蒯祥</div>
+                    </div>
+                    <div class="timeline-node" onclick="jumpToNode(4)" onmouseover="showMasterTooltip(4)" onmouseout="hideMasterTooltip()">
+                        <div class="node-dot" id="node-dot-4"></div>
+                        <div class="node-label" id="node-label-4">清代 · 样式雷</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chart-section">
+            <div class="section-title" style="font-size:22px;">【 学 理 】 《营造法式》的标准化与模数流向</div>
+            <div class="section-subtitle">早在宋代，中国建筑已掌握「预制装配」的自然科学密码</div>
+            <div id="sankey-chart" style="width:100%;height:400px;"></div>
+        </div>
+        <div class="chart-section">
+            <div class="section-title" style="font-size:22px;">【 密 码 】 榫卯抗震力学与结构性能多维评估</div>
+            <div class="section-subtitle">自然科学成就：墙倒屋不塌的抗拉、抗剪物理力学评估</div>
+            <div id="radar-chart" style="width:600px;height:400px;margin:0 auto;"></div>
+        </div>
+    </div>
+
+    <div id="timeline-control">
+        <button onclick="timelinePrev()" style="background:linear-gradient(135deg,#9f81ba,#be7e9d);color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold;">◀ 上一位</button>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <span id="current-master" style="color:#85450E;font-weight:bold;font-size:16px;">春秋 · 鲁班</span>
+            <div style="width:150px;height:8px;background:#e0d5c1;border-radius:4px;overflow:hidden;">
+                <div id="progress-bar" style="width:20%;height:100%;background:linear-gradient(90deg,#9f81ba,#be7e9d,#C67C7B);transition:width 0.5s ease;border-radius:4px;"></div>
+            </div>
+            <span id="progress-text" style="color:#8B572A;font-size:14px;">1/5</span>
+        </div>
+        <button onclick="timelineNext()" style="background:linear-gradient(135deg,#be7e9d,#C67C7B);color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:bold;">下一位 ▶</button>
+    </div>
+
+    <div class="legend-tooltip" id="legend-tooltip">
+        <div class="legend-tooltip-title" id="legend-tooltip-title"></div>
+        <div class="legend-tooltip-desc" id="legend-tooltip-desc"></div>
+        <div class="legend-tooltip-principle" id="legend-tooltip-principle"></div>
+        <div class="legend-tooltip-features" id="legend-tooltip-features"></div>
+        <div class="legend-tooltip-app" id="legend-tooltip-app"></div>
+    </div>
+
+    <div class="master-tooltip" id="master-tooltip">
+        <div class="master-tooltip-title" id="master-tooltip-title"></div>
+        <div class="master-tooltip-content" id="master-tooltip-content"></div>
+    </div>
+
+    <script>
+        var currentIndex = 0;
+        var masters = ["春秋 · 鲁班", "隋代 · 宇文恺", "北宋 · 李诫", "明代 · 蒯祥", "清代 · 样式雷"];
+        var autoPlayTimer = null;
+
+        var sankeyChart = echarts.init(document.getElementById('sankey-chart'));
+        var radarChart = echarts.init(document.getElementById('radar-chart'));
+
+        var legendInfo = {
+            '燕尾榫 (Dovetail Joint)': {
+                name: '燕尾榫 (Dovetail Joint)',
+                color: '#9f81ba',
+                desc: '燕尾榫因其燕尾形状而得名，是传统木作中最常用的斜角连接方式。',
+                principle: '运用了物理学中的【梯形自锁原理】。在受拉力时，梯形榫头会与卯眼产生极大的挤压侧向摩擦力，拉力越大，锁得越紧，完美解决了木构件之间的水平拉扯问题。',
+                features: ['抗拉拔强韧度 95分 ★★★★★', '抗剪切承重度 70分 ★★★☆☆', '抗扭转稳定性 85分 ★★★★☆', '加工工艺难度 90分 ★★★★☆', '通用适用广度 80分 ★★★★☆'],
+                application: '多用于建筑物转角处的额枋连接、平板枋的对接等极易受水平拉拔力的关键节点。'
+            },
+            '透榫 (Through Tenon)': {
+                name: '透榫 (Through Tenon)',
+                color: '#be7e9d',
+                desc: '透榫是指榫头穿透榫孔，两端露出一定长度的传统榫卯连接方式。',
+                principle: '贯穿整个构件截面，提供了最大化的【受剪切面积】。当地震或狂风产生巨大的垂直和侧向切力时，透榫能将应力均匀传导至整根柱子，防止节点断裂。',
+                features: ['抗拉拔强韧度 75分 ★★★☆☆', '抗剪切承重度 95分 ★★★★★', '抗扭转稳定性 80分 ★★★★☆', '加工工艺难度 60分 ★★★☆☆', '通用适用广度 95分 ★★★★★'],
+                application: '大型建筑的柱与梁枋的垂直十字交叉连接，是构建房屋核心承重框架的绝对主力。'
+            },
+            '半榫 (Blind Tenon)': {
+                name: '半榫 (Blind Tenon)',
+                color: '#C67C7B',
+                desc: '半榫是指榫头不完全穿透榫孔，隐藏在木材内部的榫卯连接方式。',
+                principle: '采用内部暗藏拼接。虽然在极限抗拉和抗剪上不如前两者，但它保持了外部木材纤维的连续性与完整性，防止雨水渗入卯眼导致腐烂，体现了【材料防腐与结构隐蔽】的工程智慧。',
+                features: ['抗拉拔强韧度 60分 ★★★☆☆', '抗剪切承重度 70分 ★★★☆☆', '抗扭转稳定性 70分 ★★★☆☆', '加工工艺难度 40分 ★★☆☆☆', '通用适用广度 85分 ★★★★☆'],
+                application: '次要承重构件、门窗隔扇、古典家具以及要求外观极致极简平整的部位。'
+            }
+        };
+
+        var masterTooltips = {
+            '春秋 · 鲁班': '<b>【历史时期】</b>春秋时期<br/><b>【身份/头衔】</b>土木工匠始祖<br/><b>【代表杰作】</b>发明锯、刨、墨斗等营造工具<br/><b>【核心成就】</b>奠定古代木作基础，开启科学工匠纪元<br/><b>【科学家精神】</b>敢为人先、勇于探索的<b>发明创造精神</b>。将朴素劳动转化为可复用工具，开启科学工匠纪元。',
+            '隋代 · 宇文恺': '<b>【历史时期】</b>隋代<br/><b>【身份/头衔】</b>建筑大师、城市规划师<br/><b>【代表杰作】</b>隋大兴城、唐长安城<br/><b>【核心成就】</b>首创"明堂图"与建筑沙盘，网格化里坊制规划<br/><b>【科学家精神】</b>统揽全局、严密求实的<b>规划统筹精神</b>。其网格化里坊制规划，成为东亚古代城市建设的万世圭臬。',
+            '北宋 · 李诫': '<b>【历史时期】</b>北宋<br/><b>【身份/头衔】</b>将作监、建筑学家<br/><b>【代表杰作】</b>编纂《营造法式》<br/><b>【核心成就】</b>将建筑设计与施工标准化、模数化，将经验提炼为精准公式<br/><b>【科学家精神】</b>总结实践、科学规范的<b>系统求真精神</b>。将经验提炼为精准公式，使中国建筑迈入科学化纪元。',
+            '明代 · 蒯祥': '<b>【历史时期】</b>明代<br/><b>【身份/头衔】</b>工部侍郎、建筑大师<br/><b>【代表杰作】</b>明代紫禁城设计营造<br/><b>【核心成就】</b>精通尺度计算，被尊"蒯鲁班"<br/><b>【科学家精神】</b>精益求精、毫厘不差的<b>大国工匠精神</b>。"准以真尺，毫无盈缩"，代表官式建筑最高级别的测算技艺。',
+            '清代 · 样式雷': '<b>【历史时期】</b>清代<br/><b>【身份/头衔】</b>皇家建筑设计家族<br/><b>【代表杰作】</b>承德避暑山庄、颐和园等<br/><b>【核心成就】</b>留下海量图纸与"烫样"，图学与烫样技术<br/><b>【科学家精神】</b>世代传承、追求极致的<b>坚守钻研精神</b>。其图学与烫样技术是揭开古建工程密码最硬核的科学文献。'
+        };
+    
+        sankeyChart.setOption({
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "sankey",
+            "name": "\u6a21\u6570\u6d41\u5411",
+            "data": [
+                {
+                    "name": "\u300a\u8425\u9020\u6cd5\u5f0f\u300b",
+                    "itemStyle": {
+                        "color": "#7BB3C5"
+                    }
+                },
+                {
+                    "name": "\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)",
+                    "itemStyle": {
+                        "color": "#80A2CA"
+                    }
+                },
+                {
+                    "name": "\u529f\u9650\u4e0e\u6599\u4f8b",
+                    "itemStyle": {
+                        "color": "#85C6B8"
+                    }
+                },
+                {
+                    "name": "\u6597\u6831\u94fa\u4f5c (\u529b\u5b66\u67a2\u7ebd)",
+                    "itemStyle": {
+                        "color": "#D67A85"
+                    }
+                },
+                {
+                    "name": "\u6881\u67f1\u9aa8\u67b6",
+                    "itemStyle": {
+                        "color": "#C588AB"
+                    }
+                }
+            ],
+            "links": [
+                {
+                    "source": "\u300a\u8425\u9020\u6cd5\u5f0f\u300b",
+                    "target": "\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)",
+                    "value": 80
+                },
+                {
+                    "source": "\u300a\u8425\u9020\u6cd5\u5f0f\u300b",
+                    "target": "\u529f\u9650\u4e0e\u6599\u4f8b",
+                    "value": 20
+                },
+                {
+                    "source": "\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)",
+                    "target": "\u6597\u6831\u94fa\u4f5c (\u529b\u5b66\u67a2\u7ebd)",
+                    "value": 45
+                },
+                {
+                    "source": "\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)",
+                    "target": "\u6881\u67f1\u9aa8\u67b6",
+                    "value": 35
+                }
+            ],
+            "left": "5%",
+            "top": "15%",
+            "right": "5%",
+            "bottom": "10%",
+            "nodeWidth": 25,
+            "nodeGap": 15,
+            "nodeAlign": "justify",
+            "layoutIterations": 0,
+            "orient": "horizontal",
+            "draggable": true,
+            "zoom": 1,
+            "roam": false,
+            "label": {
+                "show": true,
+                "position": "right",
+                "color": "#5C4A3D",
+                "margin": 8,
+                "fontSize": 12,
+                "fontWeight": "bold",
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "lineStyle": {
+                "show": false
+            },
+            "tooltip": {
+                "show": true,
+                "trigger": "item",
+                "triggerOn": "mousemove|click",
+                "axisPointer": {
+                    "type": "line"
+                },
+                "showContent": true,
+                "alwaysShowContent": false,
+                "showDelay": 0,
+                "hideDelay": 100,
+                "enterable": false,
+                "confine": false,
+                "appendToBody": false,
+                "transitionDuration": 0.4,
+                "displayTransition": true,
+                "formatter":                 function(params) {                    var nodeInfo = {                        '\u300a\u8425\u9020\u6cd5\u5f0f\u300b': '\u3010\u77e5\u8bc6\u5c42\u7ea7\u3011\u7406\u8bba\u57fa\u77f3<br/>\u3010\u81ea\u7136\u79d1\u5b66\u5185\u6db5\u3011\u5efa\u7b51\u8bbe\u8ba1\u4e0e\u65bd\u5de5\u6807\u51c6\u5316\u3001\u6a21\u6570\u5316\u4f53\u7cfb<br/>\u3010\u73b0\u4ee3\u79d1\u5b66\u6982\u5ff5\u3011\u5efa\u7b51\u6a21\u6570\u7cfb\u7edf\u3001\u9884\u5236\u88c5\u914d\u6280\u672f',                        '\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)': '\u3010\u77e5\u8bc6\u5c42\u7ea7\u3011\u57fa\u672c\u6a21\u6570<br/>\u3010\u81ea\u7136\u79d1\u5b66\u5185\u6db5\u3011\u5c06\u6728\u6750\u6807\u51c6\u5316\u4e3a\u516b\u4e2a\u7b49\u7ea7\uff0c\u5efa\u7acb\u6750\u5206\u5236<br/>\u3010\u73b0\u4ee3\u79d1\u5b66\u6982\u5ff5\u3011\u6807\u51c6\u5316\u3001\u6a21\u6570\u5316\u8bbe\u8ba1',                        '\u529f\u9650\u4e0e\u6599\u4f8b': '\u3010\u77e5\u8bc6\u5c42\u7ea7\u3011\u5de5\u7a0b\u7ba1\u7406<br/>\u3010\u81ea\u7136\u79d1\u5b66\u5185\u6db5\u3011\u52b3\u52a8\u5b9a\u989d\u4e0e\u6750\u6599\u6d88\u8017\u6807\u51c6<br/>\u3010\u73b0\u4ee3\u79d1\u5b66\u6982\u5ff5\u3011\u5de5\u7a0b\u5b9a\u989d\u7ba1\u7406',                        '\u6597\u6831\u94fa\u4f5c (\u529b\u5b66\u67a2\u7ebd)': '\u3010\u77e5\u8bc6\u5c42\u7ea7\u3011\u9884\u5236\u6784\u4ef6<br/>\u3010\u81ea\u7136\u79d1\u5b66\u5185\u6db5\u3011\u590d\u6742\u529b\u5b66\u4f20\u9012\u7cfb\u7edf\uff0c\u6297\u9707\u51cf\u9707<br/>\u3010\u73b0\u4ee3\u79d1\u5b66\u6982\u5ff5\u3011\u7ed3\u6784\u529b\u5b66\u3001\u51cf\u9707\u6280\u672f',                        '\u6881\u67f1\u9aa8\u67b6': '\u3010\u77e5\u8bc6\u5c42\u7ea7\u3011\u9884\u5236\u6784\u4ef6<br/>\u3010\u81ea\u7136\u79d1\u5b66\u5185\u6db5\u3011\u6728\u6784\u67b6\u627f\u91cd\u4f53\u7cfb\uff0c\u67d4\u6027\u8fde\u63a5<br/>\u3010\u73b0\u4ee3\u79d1\u5b66\u6982\u5ff5\u3011\u6846\u67b6\u7ed3\u6784\u3001\u67d4\u6027\u7ed3\u6784'                    };                    var nodeColors = {                        '\u300a\u8425\u9020\u6cd5\u5f0f\u300b': '#7BB3C5',                        '\u6750\u5206\u516b\u7b49 (\u6838\u5fc3\u7b97\u6cd5)': '#80A2CA',                        '\u529f\u9650\u4e0e\u6599\u4f8b': '#85C6B8',                        '\u6597\u6831\u94fa\u4f5c (\u529b\u5b66\u67a2\u7ebd)': '#D67A85',                        '\u6881\u67f1\u9aa8\u67b6': '#C588AB'                    };                    var color = nodeColors[params.name] || '#8B572A';                    return '<div style=\"padding:12px; border-radius:6px; background:#F5F5DC; border:1px solid ' + color + ';\">' +                           '<div style=\"font-weight:bold; color:' + color + ';\">' + params.name + '</div>' +                           '<div style=\"font-size:12px; color:#8B572A; margin-top:8px;\">' + (nodeInfo[params.name] || '') + '</div>' +                           '<div style=\"font-size:12px; color:#8B572A; margin-top:8px;\">\u6d41\u5411\u6743\u91cd: ' + params.value + '</div>' +                           '</div>';                }            ,
+                "textStyle": {
+                    "fontSize": 14,
+                    "richInheritPlainLabel": true
+                },
+                "borderWidth": 0,
+                "padding": 5,
+                "order": "seriesAsc"
+            },
+            "itemStyle": {
+                "borderColor": "#FFF",
+                "borderWidth": 1
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u6a21\u6570\u6d41\u5411"
+            ],
+            "selected": {}
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "item",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    }
+});
+        radarChart.setOption({
+    "animation": true,
+    "animationThreshold": 2000,
+    "animationDuration": 1000,
+    "animationEasing": "cubicOut",
+    "animationDelay": 0,
+    "animationDurationUpdate": 300,
+    "animationEasingUpdate": "cubicOut",
+    "animationDelayUpdate": 0,
+    "aria": {
+        "enabled": false
+    },
+    "series": [
+        {
+            "type": "radar",
+            "name": "\u71d5\u5c3e\u69ab (Dovetail Joint)",
+            "data": [
+                [
+                    95,
+                    70,
+                    85,
+                    90,
+                    80
+                ]
+            ],
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "selectedMode": false,
+            "zlevel": 0,
+            "z": 2,
+            "itemStyle": {
+                "normal": {
+                    "color": "#9f81ba"
+                }
+            },
+            "lineStyle": {
+                "show": false,
+                "width": 2
+            },
+            "areaStyle": {
+                "opacity": 0.6
+            },
+            "tooltip": {
+                "show": true,
+                "trigger": "item",
+                "triggerOn": "mousemove|click",
+                "axisPointer": {
+                    "type": "line"
+                },
+                "showContent": true,
+                "alwaysShowContent": false,
+                "showDelay": 0,
+                "hideDelay": 100,
+                "enterable": false,
+                "confine": false,
+                "appendToBody": false,
+                "transitionDuration": 0.4,
+                "displayTransition": true,
+                "formatter":         function(params) {            var info = {                '\u71d5\u5c3e\u69ab (Dovetail Joint)': {                    name: '\u71d5\u5c3e\u69ab',                    color: '#9f81ba',                    desc: '\u4f20\u7edf\u659c\u89d2\u8fde\u63a5\u65b9\u5f0f',                    principle: '\u3010\u68af\u5f62\u81ea\u9501\u3011\uff1a\u62c9\u529b\u8d8a\u5927\uff0c\u9501\u5f97\u8d8a\u7d27',                    features: ['\u6297\u62c9: 95', '\u6297\u526a: 70', '\u6297\u626d: 85', '\u96be\u5ea6: 90', '\u901a\u7528: 80'],                    application: '\u8f6c\u89d2\u989d\u678b\u3001\u5e73\u677f\u678b\u5bf9\u63a5'                },                '\u900f\u69ab (Through Tenon)': {                    name: '\u900f\u69ab',                    color: '#be7e9d',                    desc: '\u69ab\u5934\u7a7f\u900f\u69ab\u5b54\u8fde\u63a5',                    principle: '\u3010\u53d7\u526a\u9762\u79ef\u6700\u5927\u3011\uff1a\u5730\u9707\u65f6\u5747\u5300\u4f20\u529b',                    features: ['\u6297\u62c9: 75', '\u6297\u526a: 95', '\u6297\u626d: 80', '\u96be\u5ea6: 60', '\u901a\u7528: 95'],                    application: '\u67f1\u4e0e\u6881\u678b\u5341\u5b57\u4ea4\u53c9\u8fde\u63a5'                },                '\u534a\u69ab (Blind Tenon)': {                    name: '\u534a\u69ab',                    color: '#C67C7B',                    desc: '\u69ab\u5934\u9690\u85cf\u5185\u90e8\u8fde\u63a5',                    principle: '\u3010\u9632\u8150\u9690\u853d\u3011\uff1a\u4fdd\u6301\u6728\u6750\u8fde\u7eed\u6027',                    features: ['\u6297\u62c9: 60', '\u6297\u526a: 70', '\u6297\u626d: 70', '\u96be\u5ea6: 40', '\u901a\u7528: 85'],                    application: '\u95e8\u7a97\u9694\u6247\u3001\u53e4\u5178\u5bb6\u5177'                }            };            var data = info[params.seriesName] || {name: params.seriesName, color: '#8B572A', desc: '', principle: '', features: [], application: ''};            return '<div style=\"padding:10px; border-radius:6px; background:#F5F5DC; border:2px solid ' + data.color + '; font-family:Microsoft YaHei; width:220px; line-height:1.4;\">' +                   '<div style=\"font-size:13px; font-weight:bold; color:' + data.color + '; margin-bottom:4px;\">\ud83d\udcd0 ' + data.name + '</div>' +                   '<div style=\"font-size:10px; color:#5C4A3D; margin-bottom:3px;\">' + data.desc + '</div>' +                   '<div style=\"font-size:9px; color:#8B572A; margin-bottom:3px; font-style:italic;\">\u2699\ufe0f ' + data.principle + '</div>' +                   '<div style=\"font-size:10px; color:#8B572A; margin-bottom:3px;\">' + data.features.join('<br/>') + '</div>' +                   '<div style=\"font-size:9px; color:#666; font-style:italic;\">\u5e94\u7528\uff1a' + data.application + '</div>' +                   '</div>';        }    ,
+                "textStyle": {
+                    "fontSize": 14,
+                    "richInheritPlainLabel": true
+                },
+                "borderWidth": 0,
+                "padding": 5,
+                "order": "seriesAsc"
+            }
+        },
+        {
+            "type": "radar",
+            "name": "\u900f\u69ab (Through Tenon)",
+            "data": [
+                [
+                    75,
+                    95,
+                    80,
+                    60,
+                    95
+                ]
+            ],
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "selectedMode": false,
+            "zlevel": 0,
+            "z": 2,
+            "itemStyle": {
+                "normal": {
+                    "color": "#be7e9d"
+                }
+            },
+            "lineStyle": {
+                "show": false,
+                "width": 2
+            },
+            "areaStyle": {
+                "opacity": 0.5
+            },
+            "tooltip": {
+                "show": true,
+                "trigger": "item",
+                "triggerOn": "mousemove|click",
+                "axisPointer": {
+                    "type": "line"
+                },
+                "showContent": true,
+                "alwaysShowContent": false,
+                "showDelay": 0,
+                "hideDelay": 100,
+                "enterable": false,
+                "confine": false,
+                "appendToBody": false,
+                "transitionDuration": 0.4,
+                "displayTransition": true,
+                "formatter":         function(params) {            var info = {                '\u71d5\u5c3e\u69ab (Dovetail Joint)': {                    name: '\u71d5\u5c3e\u69ab',                    color: '#9f81ba',                    desc: '\u4f20\u7edf\u659c\u89d2\u8fde\u63a5\u65b9\u5f0f',                    principle: '\u3010\u68af\u5f62\u81ea\u9501\u3011\uff1a\u62c9\u529b\u8d8a\u5927\uff0c\u9501\u5f97\u8d8a\u7d27',                    features: ['\u6297\u62c9: 95', '\u6297\u526a: 70', '\u6297\u626d: 85', '\u96be\u5ea6: 90', '\u901a\u7528: 80'],                    application: '\u8f6c\u89d2\u989d\u678b\u3001\u5e73\u677f\u678b\u5bf9\u63a5'                },                '\u900f\u69ab (Through Tenon)': {                    name: '\u900f\u69ab',                    color: '#be7e9d',                    desc: '\u69ab\u5934\u7a7f\u900f\u69ab\u5b54\u8fde\u63a5',                    principle: '\u3010\u53d7\u526a\u9762\u79ef\u6700\u5927\u3011\uff1a\u5730\u9707\u65f6\u5747\u5300\u4f20\u529b',                    features: ['\u6297\u62c9: 75', '\u6297\u526a: 95', '\u6297\u626d: 80', '\u96be\u5ea6: 60', '\u901a\u7528: 95'],                    application: '\u67f1\u4e0e\u6881\u678b\u5341\u5b57\u4ea4\u53c9\u8fde\u63a5'                },                '\u534a\u69ab (Blind Tenon)': {                    name: '\u534a\u69ab',                    color: '#C67C7B',                    desc: '\u69ab\u5934\u9690\u85cf\u5185\u90e8\u8fde\u63a5',                    principle: '\u3010\u9632\u8150\u9690\u853d\u3011\uff1a\u4fdd\u6301\u6728\u6750\u8fde\u7eed\u6027',                    features: ['\u6297\u62c9: 60', '\u6297\u526a: 70', '\u6297\u626d: 70', '\u96be\u5ea6: 40', '\u901a\u7528: 85'],                    application: '\u95e8\u7a97\u9694\u6247\u3001\u53e4\u5178\u5bb6\u5177'                }            };            var data = info[params.seriesName] || {name: params.seriesName, color: '#8B572A', desc: '', principle: '', features: [], application: ''};            return '<div style=\"padding:10px; border-radius:6px; background:#F5F5DC; border:2px solid ' + data.color + '; font-family:Microsoft YaHei; width:220px; line-height:1.4;\">' +                   '<div style=\"font-size:13px; font-weight:bold; color:' + data.color + '; margin-bottom:4px;\">\ud83d\udcd0 ' + data.name + '</div>' +                   '<div style=\"font-size:10px; color:#5C4A3D; margin-bottom:3px;\">' + data.desc + '</div>' +                   '<div style=\"font-size:9px; color:#8B572A; margin-bottom:3px; font-style:italic;\">\u2699\ufe0f ' + data.principle + '</div>' +                   '<div style=\"font-size:10px; color:#8B572A; margin-bottom:3px;\">' + data.features.join('<br/>') + '</div>' +                   '<div style=\"font-size:9px; color:#666; font-style:italic;\">\u5e94\u7528\uff1a' + data.application + '</div>' +                   '</div>';        }    ,
+                "textStyle": {
+                    "fontSize": 14,
+                    "richInheritPlainLabel": true
+                },
+                "borderWidth": 0,
+                "padding": 5,
+                "order": "seriesAsc"
+            }
+        },
+        {
+            "type": "radar",
+            "name": "\u534a\u69ab (Blind Tenon)",
+            "data": [
+                [
+                    60,
+                    70,
+                    70,
+                    40,
+                    85
+                ]
+            ],
+            "label": {
+                "show": false,
+                "margin": 8,
+                "richInheritPlainLabel": true,
+                "valueAnimation": false
+            },
+            "selectedMode": false,
+            "zlevel": 0,
+            "z": 2,
+            "itemStyle": {
+                "normal": {
+                    "color": "#C67C7B"
+                }
+            },
+            "lineStyle": {
+                "show": false,
+                "width": 2
+            },
+            "areaStyle": {
+                "opacity": 0.4
+            },
+            "tooltip": {
+                "show": true,
+                "trigger": "item",
+                "triggerOn": "mousemove|click",
+                "axisPointer": {
+                    "type": "line"
+                },
+                "showContent": true,
+                "alwaysShowContent": false,
+                "showDelay": 0,
+                "hideDelay": 100,
+                "enterable": false,
+                "confine": false,
+                "appendToBody": false,
+                "transitionDuration": 0.4,
+                "displayTransition": true,
+                "formatter":         function(params) {            var info = {                '\u71d5\u5c3e\u69ab (Dovetail Joint)': {                    name: '\u71d5\u5c3e\u69ab',                    color: '#9f81ba',                    desc: '\u4f20\u7edf\u659c\u89d2\u8fde\u63a5\u65b9\u5f0f',                    principle: '\u3010\u68af\u5f62\u81ea\u9501\u3011\uff1a\u62c9\u529b\u8d8a\u5927\uff0c\u9501\u5f97\u8d8a\u7d27',                    features: ['\u6297\u62c9: 95', '\u6297\u526a: 70', '\u6297\u626d: 85', '\u96be\u5ea6: 90', '\u901a\u7528: 80'],                    application: '\u8f6c\u89d2\u989d\u678b\u3001\u5e73\u677f\u678b\u5bf9\u63a5'                },                '\u900f\u69ab (Through Tenon)': {                    name: '\u900f\u69ab',                    color: '#be7e9d',                    desc: '\u69ab\u5934\u7a7f\u900f\u69ab\u5b54\u8fde\u63a5',                    principle: '\u3010\u53d7\u526a\u9762\u79ef\u6700\u5927\u3011\uff1a\u5730\u9707\u65f6\u5747\u5300\u4f20\u529b',                    features: ['\u6297\u62c9: 75', '\u6297\u526a: 95', '\u6297\u626d: 80', '\u96be\u5ea6: 60', '\u901a\u7528: 95'],                    application: '\u67f1\u4e0e\u6881\u678b\u5341\u5b57\u4ea4\u53c9\u8fde\u63a5'                },                '\u534a\u69ab (Blind Tenon)': {                    name: '\u534a\u69ab',                    color: '#C67C7B',                    desc: '\u69ab\u5934\u9690\u85cf\u5185\u90e8\u8fde\u63a5',                    principle: '\u3010\u9632\u8150\u9690\u853d\u3011\uff1a\u4fdd\u6301\u6728\u6750\u8fde\u7eed\u6027',                    features: ['\u6297\u62c9: 60', '\u6297\u526a: 70', '\u6297\u626d: 70', '\u96be\u5ea6: 40', '\u901a\u7528: 85'],                    application: '\u95e8\u7a97\u9694\u6247\u3001\u53e4\u5178\u5bb6\u5177'                }            };            var data = info[params.seriesName] || {name: params.seriesName, color: '#8B572A', desc: '', principle: '', features: [], application: ''};            return '<div style=\"padding:10px; border-radius:6px; background:#F5F5DC; border:2px solid ' + data.color + '; font-family:Microsoft YaHei; width:220px; line-height:1.4;\">' +                   '<div style=\"font-size:13px; font-weight:bold; color:' + data.color + '; margin-bottom:4px;\">\ud83d\udcd0 ' + data.name + '</div>' +                   '<div style=\"font-size:10px; color:#5C4A3D; margin-bottom:3px;\">' + data.desc + '</div>' +                   '<div style=\"font-size:9px; color:#8B572A; margin-bottom:3px; font-style:italic;\">\u2699\ufe0f ' + data.principle + '</div>' +                   '<div style=\"font-size:10px; color:#8B572A; margin-bottom:3px;\">' + data.features.join('<br/>') + '</div>' +                   '<div style=\"font-size:9px; color:#666; font-style:italic;\">\u5e94\u7528\uff1a' + data.application + '</div>' +                   '</div>';        }    ,
+                "textStyle": {
+                    "fontSize": 14,
+                    "richInheritPlainLabel": true
+                },
+                "borderWidth": 0,
+                "padding": 5,
+                "order": "seriesAsc"
+            }
+        }
+    ],
+    "legend": [
+        {
+            "data": [
+                "\u71d5\u5c3e\u69ab (Dovetail Joint)",
+                "\u900f\u69ab (Through Tenon)",
+                "\u534a\u69ab (Blind Tenon)"
+            ],
+            "selected": {},
+            "show": true,
+            "left": "80%",
+            "top": "15%",
+            "padding": 5,
+            "itemGap": 10,
+            "itemWidth": 25,
+            "itemHeight": 14,
+            "backgroundColor": "transparent",
+            "borderColor": "#ccc",
+            "borderRadius": 0,
+            "pageButtonItemGap": 5,
+            "pageButtonPosition": "end",
+            "pageFormatter": "{current}/{total}",
+            "pageIconColor": "#2f4554",
+            "pageIconInactiveColor": "#aaa",
+            "pageIconSize": 15,
+            "animationDurationUpdate": 800,
+            "selector": false,
+            "selectorPosition": "auto",
+            "selectorItemGap": 7,
+            "selectorButtonGap": 10,
+            "triggerEvent": false
+        }
+    ],
+    "tooltip": {
+        "show": true,
+        "trigger": "item",
+        "triggerOn": "mousemove|click",
+        "axisPointer": {
+            "type": "line"
+        },
+        "showContent": true,
+        "alwaysShowContent": false,
+        "showDelay": 0,
+        "hideDelay": 100,
+        "enterable": false,
+        "confine": false,
+        "appendToBody": false,
+        "transitionDuration": 0.4,
+        "displayTransition": true,
+        "textStyle": {
+            "fontSize": 14,
+            "richInheritPlainLabel": true
+        },
+        "borderWidth": 0,
+        "padding": 5,
+        "order": "seriesAsc"
+    },
+    "radar": [
+        {
+            "indicator": [
+                {
+                    "name": "\u6297\u62c9\u62d4\u5f3a\u97e7\u5ea6",
+                    "max": 100
+                },
+                {
+                    "name": "\u6297\u526a\u5207\u627f\u91cd\u5ea6",
+                    "max": 100
+                },
+                {
+                    "name": "\u6297\u626d\u8f6c\u7a33\u5b9a\u6027",
+                    "max": 100
+                },
+                {
+                    "name": "\u52a0\u5de5\u5de5\u827a\u96be\u5ea6",
+                    "max": 100
+                },
+                {
+                    "name": "\u901a\u7528\u9002\u7528\u5e7f\u5ea6",
+                    "max": 100
+                }
+            ],
+            "shape": "polygon",
+            "center": [
+                "35%",
+                "50%"
+            ],
+            "radius": "65%",
+            "startAngle": 90,
+            "name": {
+                "textStyle": {
+                    "color": "#2F4F4F",
+                    "fontWeight": "bold",
+                    "fontSize": 11,
+                    "richInheritPlainLabel": true
+                }
+            },
+            "splitLine": {
+                "show": true,
+                "lineStyle": {
+                    "show": false
+                }
+            },
+            "splitArea": {
+                "show": true,
+                "areaStyle": {
+                    "opacity": 0.8
+                }
+            },
+            "axisLine": {
+                "show": true,
+                "onZero": true,
+                "onZeroAxisIndex": 0,
+                "lineStyle": {
+                    "show": false,
+                    "opacity": 0.5,
+                    "color": "#2F4F4F"
+                }
+            }
+        }
+    ],
+    "title": [
+        {
+            "show": true,
+            "target": "blank",
+            "subtarget": "blank",
+            "padding": 5,
+            "itemGap": 10,
+            "textAlign": "auto",
+            "textVerticalAlign": "auto",
+            "triggerEvent": false
+        }
+    ]
+});
+
+        function updateTimelineUI(index) {
+            currentIndex = index;
+            document.getElementById('current-master').textContent = masters[index];
+            document.getElementById('progress-bar').style.width = ((index + 1) / 5 * 100) + '%';
+            document.getElementById('progress-text').textContent = (index + 1) + '/5';
+
+            for (var i = 0; i < 5; i++) {
+                var dot = document.getElementById('node-dot-' + i);
+                var label = document.getElementById('node-label-' + i);
+                dot.classList.remove('active', 'passed');
+                label.classList.remove('active');
+                if (i < index) {
+                    dot.classList.add('passed');
+                } else if (i === index) {
+                    dot.classList.add('active');
+                    label.classList.add('active');
+                }
+            }
+
+            var progressBar = document.getElementById('timeline-progress-bar');
+            var percentages = [10, 30, 50, 70, 90];
+            progressBar.style.width = percentages[index] + '%';
+        }
+
+        function showMasterTooltip(index) {
+            var masterName = masters[index];
+            var tooltip = document.getElementById('master-tooltip');
+            document.getElementById('master-tooltip-title').innerHTML = '👨‍🔧 ' + masterName;
+            document.getElementById('master-tooltip-content').innerHTML = masterTooltips[masterName] || '';
+
+            var node = document.querySelector('.timeline-node:nth-child(' + (index + 1) + ')');
+            var rect = node.getBoundingClientRect();
+            var scrollTop = window.scrollY || document.documentElement.scrollTop;
+            var nodeTop = rect.top + scrollTop;
+            var tooltipLeft = rect.left + rect.width / 2 - 160;
+            if (tooltipLeft < 10) tooltipLeft = 10;
+            if (tooltipLeft + 320 > window.innerWidth - 10) tooltipLeft = window.innerWidth - 330;
+            tooltip.style.left = tooltipLeft + 'px';
+            tooltip.style.top = (nodeTop + rect.height + 15) + 'px';
+            tooltip.classList.add('show');
+        }
+
+        function hideMasterTooltip() {
+            document.getElementById('master-tooltip').classList.remove('show');
+        }
+
+        function timelinePrev() {
+            currentIndex = (currentIndex - 1 + 5) % 5;
+            updateTimelineUI(currentIndex);
+            resetAutoPlay();
+        }
+
+        function timelineNext() {
+            currentIndex = (currentIndex + 1) % 5;
+            updateTimelineUI(currentIndex);
+            resetAutoPlay();
+        }
+
+        function jumpToNode(index) {
+            currentIndex = index;
+            updateTimelineUI(currentIndex);
+            resetAutoPlay();
+        }
+
+        function startAutoPlay() {
+            autoPlayTimer = setInterval(function() {
+                currentIndex = (currentIndex + 1) % 5;
+                updateTimelineUI(currentIndex);
+            }, 3000);
+        }
+
+        function resetAutoPlay() {
+            if (autoPlayTimer) { clearInterval(autoPlayTimer); }
+            startAutoPlay();
+        }
+
+        radarChart.on('mouseout', function(params) {
+            document.getElementById('legend-tooltip').classList.remove('show');
+        });
+
+        sankeyChart.getZr().on('mousemove', function(params) {
+            var tooltip = document.getElementById('legend-tooltip');
+            tooltip.classList.remove('show');
+        });
+
+        window.onload = function() { setTimeout(startAutoPlay, 1000); updateTimelineUI(0); };
+        window.addEventListener('resize', function() { sankeyChart.resize(); radarChart.resize(); });
+    </script>
+</body>
+</html>
